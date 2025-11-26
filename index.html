@@ -1,0 +1,997 @@
+  <!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Laporan Harian Exhaust — Combined</title>
+
+    <!-- Tailwind CDN (used for quick base fonts/config) -->
+    <script>
+      tailwind = {};
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { mintbg: '#AEE8FF' },
+            fontFamily: {
+              poppins: ['Poppins', 'ui-sans-serif', 'system-ui'],
+              nunito: ['"Nunito Sans"', 'ui-sans-serif', 'system-ui']
+            }
+          }
+        }
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Nunito+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Project styles -->
+    <link rel="stylesheet" href="styles.css" />
+    <!-- SheetJS (XLSX) CDN for XLSX export/import -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <div class="card" id="card" role="application" aria-label="Laporan Harian App">
+        <!-- Header -->
+        <header class="header" id="headerEl">
+          <h1 id="pageTitle">LAPORAN HARIAN EXHAUST</h1>
+        </header>
+
+        <main id="mainContent">
+          <!-- PAGE 1: Main Lines -->
+          <section id="page1" class="view" aria-hidden="false">
+            <div class="grid-tiles" id="gridMain" role="grid" aria-label="Pilih Line">
+              <a class="tile-line" href="#" data-line="E-02" aria-label="E-02"><span>E-02</span></a>
+              <a class="tile-line" href="#" data-line="E-03" aria-label="E-03"><span>E-03</span></a>
+              <a class="tile-line" href="#" data-line="E-04" aria-label="E-04"><span>E-04</span></a>
+              <a class="tile-line" href="#" data-line="E-05" aria-label="E-05"><span>E-05</span></a>
+              <a class="tile-line" href="#" data-line="E-06" aria-label="E-06"><span>E-06</span></a>
+              <a class="tile-line" href="#" data-line="E-07" aria-label="E-07"><span>E-07</span></a>
+
+              <div class="tile-line empty" aria-hidden="true"></div>
+              <div class="tile-line empty" aria-hidden="true"></div>
+              <div class="tile-line empty" aria-hidden="true"></div>
+            </div>
+          </section>
+
+          <!-- PAGE 2: List Laporan Harian -->
+          <section id="page2" class="view hidden" aria-hidden="true">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+              <div style="font-weight:700;font-size:16px" id="subTitle">LIST LAPORAN HARIAN</div>
+            </div>
+
+            <div class="grid-tiles" id="gridList" role="grid" aria-label="List Laporan">
+              <!-- Dashboard -->
+              <a class="tile-item" href="#" id="tile-dashboard" role="button" aria-label="Dashboard">
+                <div class="icon" aria-hidden="true">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="1" y="3" width="22" height="18" rx="2" fill="#fff" stroke="#0a6b9a" stroke-width="1.2"/>
+                    <rect x="5" y="13" width="2" height="6" fill="#0a6b9a"/>
+                    <rect x="9" y="9" width="2" height="10" fill="#0a6b9a"/>
+                    <rect x="13" y="5" width="2" height="14" fill="#0a6b9a"/>
+                    <rect x="17" y="11" width="2" height="8" fill="#0a6b9a"/>
+                  </svg>
+                </div>
+                <div class="label">Dashboard</div>
+              </a>
+
+              <!-- Nippo -->
+              <a class="tile-item" href="#" id="tile-nippo" role="button" aria-label="Nippo">
+                <div class="icon" aria-hidden="true">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="12" cy="6" rx="8" ry="3" fill="#64a4c7" stroke="#0a6b9a" stroke-width="0.9"/>
+                    <path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6" fill="#5b98bb" stroke="#0a6b9a" stroke-width="0.9"/>
+                  </svg>
+                </div>
+                <div class="label">Nippo</div>
+              </a>
+
+              <!-- Downtime -->
+              <a class="tile-item" href="#" id="tile-downtime" role="button" aria-label="Downtime">
+                <div class="icon" aria-hidden="true">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="9" fill="#dceff9" stroke="#0a6b9a" stroke-width="1"/>
+                    <path d="M12 7v6l4 2" stroke="#0a6b9a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  </svg>
+                </div>
+                <div class="label">Downtime</div>
+              </a>
+
+              <!-- NG Inline -->
+              <a class="tile-item" href="#" id="tile-ng-inline" role="button" aria-label="NG Inline">
+                <div class="icon" aria-hidden="true">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="3" y="3" width="18" height="18" rx="2" fill="#fff" stroke="#0a6b9a" stroke-width="0.9"/>
+                    <path d="M7 8h10M7 12h10M7 16h6" stroke="#0a6b9a" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="label">NG Inline</div>
+              </a>
+
+              <!-- Repair -->
+              <a class="tile-item" href="#" id="tile-repair" role="button" aria-label="Repair">
+                <div class="icon" aria-hidden="true">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M14.7 7.3l2 2-5.4 5.4-2-2L14.7 7.3z" fill="#f6d48b" stroke="#0a6b9a" stroke-width="0.9"/>
+                    <path d="M3 21l6-2 6-6 2 2-6 6-6 2z" fill="#fff" stroke="#0a6b9a" stroke-width="0.9"/>
+                  </svg>
+                </div>
+                <div class="label">Repair</div>
+              </a>
+
+              <!-- NG Child (tile exists, form implemented below) -->
+              <a class="tile-item" href="#" id="tile-ng-child" role="button" aria-label="NG Child">
+                <div class="icon" aria-hidden="true">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="6" y="4" width="12" height="16" rx="2" fill="#fff" stroke="#0a6b9a" stroke-width="0.9"/>
+                    <path d="M9 8h6M9 12h6M9 16h6" stroke="#0a6b9a" stroke-width="1.2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="label">NG Child</div>
+              </a>
+
+              <div class="tile-item empty" aria-hidden="true"></div>
+              <div class="tile-item empty" aria-hidden="true"></div>
+              <div class="tile-item empty" aria-hidden="true"></div>
+            </div>
+          </section>
+
+          <!-- PAGE NIPPO: Form integrated into main app (original content preserved) -->
+          <section id="page-nippo" class="view hidden" aria-hidden="true">
+            <div class="nippo-form" id="nippoFormArea">
+              <!-- edit banner -->
+              <div id="nippoEditBanner" class="notif error" style="display:none; margin-bottom:8px;">
+                📌 Dalam mode edit
+              </div>
+
+              <div id="nippoNotifSave" class="notif ok" role="status" aria-live="polite" style="display:none;" tabindex="-1"></div>
+              <div id="nippoNotifErr" class="notif error" role="alert" aria-live="assertive" style="display:none;" tabindex="-1"></div>
+
+              <form id="nippoFormIntegrated" autocomplete="off">
+                <div class="form-grid" id="nippoFormGrid">
+                  <div class="form-row">
+                    <label for="nippoWaktuAwal">Waktu Awal</label>
+                    <input id="nippoWaktuAwal" name="waktuAwal" type="datetime-local" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoWaktuAkhir">Waktu Akhir</label>
+                    <input id="nippoWaktuAkhir" name="waktuAkhir" type="datetime-local" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoPartNumber">Part Number</label>
+                    <select id="nippoPartNumber" name="partNumber" required>
+                      <option value="">— Pilih Part Number —</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoMp">MP</label>
+                    <input id="nippoMp" name="mp" type="number" readonly />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoQty">Qty</label>
+                    <input id="nippoQty" name="qty" type="number" min="0" step="1" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoBreakMin">Break (menit)</label>
+                    <input id="nippoBreakMin" name="breakMin" type="number" min="0" step="0.1" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoDandori">Dandori (menit)</label>
+                    <input id="nippoDandori" name="dandori" type="number" min="0" step="0.1" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoWaktuProblem">Waktu Problem (menit)</label>
+                    <input id="nippoWaktuProblem" name="waktuProblem" type="number" min="0" step="0.1" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoTotalRepair">Total Repair (pcs)</label>
+                    <input id="nippoTotalRepair" name="totalRepair" type="number" min="0" step="1" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoDowntimeReguler">Downtime Reguler (menit)</label>
+                    <input id="nippoDowntimeReguler" name="downtimeReguler" type="number" min="0" step="0.1" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoCycleTime">Cycle Time (detik)</label>
+                    <input id="nippoCycleTime" name="cycleTime" type="text" readonly />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoEarned">Earned (menit)</label>
+                    <input id="nippoEarned" name="earned" type="text" readonly />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoOperationMin">Operation Min (menit)</label>
+                    <input id="nippoOperationMin" name="operationMin" type="text" readonly />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoWorkMin">Workmin (menit)</label>
+                    <input id="nippoWorkMin" name="workMin" type="text" readonly />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoPeff">Peff (%)</label>
+                    <input id="nippoPeff" name="peff" type="text" readonly />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoWaktuDibutuhkan">Waktu Yang Dibutuhkan (menit)</label>
+                    <input id="nippoWaktuDibutuhkan" name="waktuDibutuhkan" type="text" readonly />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoSeharusnyaPeff">Seharusnya Peff (%)</label>
+                    <input id="nippoSeharusnyaPeff" name="seharusnyaPeff" type="text" readonly />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoStraightpass">Straightpass (%)</label>
+                    <input id="nippoStraightpass" name="straightpass" type="text" readonly />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="nippoNote">Note (opsional)</label>
+                    <textarea id="nippoNote" name="note" placeholder="Catatan tambahan..."></textarea>
+                  </div>
+                </div>
+
+                <div class="form-actions" style="margin-top:12px;">
+                  <div class="small-muted" style="display:none;">Periksa form sebelum simpan</div>
+                  <div style="display:flex;gap:8px;">
+                    <button id="nippoSaveBtn" type="button" class="btn">💾 Save</button>
+                    <button id="nippoResetBtn" type="button" class="btn secondary">Reset</button>
+                  </div>
+                </div>
+              </form>
+
+              <!-- dashboard (nippo) always visible -->
+              <div id="nippoDashboard" class="table-wrap" style="display:block;margin-top:18px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <h2 class="muted" style="margin:0;font-weight:800;">Dashboard Data — Nippo</h2>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <button id="nippoExportCsv" class="btn secondary" title="Export CSV">Export CSV</button>
+                    <button id="nippoExportXlsx" class="btn secondary" title="Export XLSX">Export XLSX</button>
+                    <label class="btn secondary" style="padding:6px 8px;cursor:pointer;">
+                      Import
+                      <input id="nippoImportFile" type="file" accept=".csv,.xls,.xlsx" style="display:none" />
+                    </label>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <button id="nippoPrev" class="action-btn" title="Sebelumnya">◀</button>
+                      <button id="nippoNext" class="action-btn" title="Berikutnya">▶</button>
+                    </div>
+                  </div>
+                </div>
+
+                <table id="nippoDataTable">
+                  <thead>
+                    <tr>
+                      <th>Waktu Awal</th>
+                      <th>Waktu Akhir</th>
+                      <th>Part</th>
+                      <th>Qty</th>
+                      <th>Earned</th>
+                      <th>OpMin</th>
+                      <th>Peff%</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+
+                <div id="nippoEmptyMsg" class="small-muted" style="margin-top:8px;">
+                  Belum ada data. Simpan entri untuk melihatnya di sini.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE NG INLINE: New form (updated per request) -->
+          <section id="page-ng-inline" class="view hidden" aria-hidden="true">
+            <div class="nippo-form" id="ngInlineFormArea">
+              <div id="ngInlineNotifSave" class="notif ok" role="status" aria-live="polite" style="display:none;" tabindex="-1"></div>
+              <div id="ngInlineNotifErr" class="notif error" role="alert" aria-live="assertive" style="display:none;" tabindex="-1"></div>
+
+              <form id="ngInlineForm" autocomplete="off">
+                <div class="form-grid" id="ngInlineFormGrid">
+                  <div class="form-row">
+                    <label for="ngInlineDate">Tanggal / Waktu</label>
+                    <input id="ngInlineDate" name="ngDate" type="datetime-local" />
+                  </div>
+
+                  <div class="form-row">
+                    <label>Type NG</label>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <button type="button" class="type-toggle" data-value="produksi" id="ngTypeProduksi" aria-pressed="false">NG Produksi</button>
+                      <button type="button" class="type-toggle" data-value="trial" id="ngTypeTrial" aria-pressed="false">NG Trial</button>
+                      <input type="hidden" id="ngTypeValue" name="ngType" value="" />
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngPic">Pic</label>
+                    <select id="ngPic" name="pic" required>
+                      <option value="">— Pilih Pic —</option>
+                      <option>Agus Wibowo</option>
+                      <option>Iin Fajrin Munir</option>
+                      <option>Davit Aristianto</option>
+                      <option>Asep Supriyatna</option>
+                      <option>Imam Barokah</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngPartNo">Part No</label>
+                    <select id="ngPartNo" name="partNo">
+                      <option value="">— Pilih Part Number —</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngModel">Model</label>
+                    <input id="ngModel" name="model" type="text" readonly placeholder="Terisi otomatis dari Part No" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngArea">Area</label>
+                    <select id="ngArea" name="area">
+                      <option value="">— Pilih Area —</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngProses">NG Proses</label>
+                    <select id="ngProses" name="ngProses">
+                      <option value="">— Pilih NG Proses —</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngQty">Qty NG</label>
+                    <input id="ngQty" name="qtyNg" type="number" min="0" step="1" placeholder="Masukkan jumlah" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngCategory">NG Kategory</label>
+                    <select id="ngCategory" name="ngCategory">
+                      <option value="">— Pilih Kategori NG —</option>
+                      <option>BOLONG</option>
+                      <option>KERIPUT</option>
+                      <option>KEROPOS</option>
+                      <option>WELD MELESET</option>
+                      <option>UNDERCUT</option>
+                      <option>AKURASI</option>
+                      <option>DOUBLE WELDING</option>
+                      <option>WELDING KECIL</option>
+                      <option>WELDING KURANG</option>
+                      <option>WELDING OVER</option>
+                      <option>PENDEK</option>
+                      <option>CRACK</option>
+                      <option>MATI LISTRIK</option>
+                      <option>OTHER</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngReason">Reason</label>
+                    <input id="ngReason" name="ngReason" type="text" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngImageFile">Gambar</label>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <label class="btn secondary" style="padding:8px 10px;cursor:pointer;">
+                        📷 Ambil / Unggah
+                        <input id="ngImageFile" name="ngImageFile" type="file" accept="image/*" capture="environment" style="display:none" />
+                      </label>
+                      <div id="ngImagePreview" style="width:84px;height:64px;border:1px solid #e6eef4;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff" aria-live="polite">
+                        <span class="small-muted" style="font-size:11px;">Preview</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-row" style="grid-column:1 / -1;">
+                    <label for="ngNote">Note</label>
+                    <textarea id="ngNote" name="note" placeholder="Catatan tambahan..."></textarea>
+                  </div>
+                </div>
+
+                <div class="form-actions" style="margin-top:12px;">
+                  <div class="small-muted" id="ngInlineFormHint">Periksa form sebelum simpan</div>
+                  <div style="display:flex;gap:8px;">
+                    <button id="ngInlineSaveBtn" type="button" class="btn" disabled>💾 Save</button>
+                    <button id="ngInlineResetBtn" type="button" class="btn secondary">Reset</button>
+                  </div>
+                </div>
+              </form>
+
+              <!-- dashboard (ng inline) -->
+              <div id="ngInlineDashboard" class="table-wrap" style="display:block;margin-top:18px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <h2 class="muted" style="margin:0;font-weight:800;">Dashboard Data — NG Inline</h2>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <button id="ngInlineExportCsv" class="btn secondary" title="Export CSV">Export CSV</button>
+                    <button id="ngInlineExportXlsx" class="btn secondary" title="Export XLSX">Export XLSX</button>
+                    <label class="btn secondary" style="padding:6px 8px;cursor:pointer;">
+                      Import
+                      <input id="ngInlineImportFile" type="file" accept=".csv,.xls,.xlsx" style="display:none" />
+                    </label>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <button id="ngInlinePrev" class="action-btn" title="Sebelumnya">◀</button>
+                      <button id="ngInlineNext" class="action-btn" title="Berikutnya">▶</button>
+                    </div>
+                  </div>
+                </div>
+
+                <table id="ngInlineDataTable">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Type</th>
+                      <th>Pic</th>
+                      <th>Model</th>
+                      <th>Part No</th>
+                      <th>Area</th>
+                      <th>Proses</th>
+                      <th>Qty</th>
+                      <th>Kategory</th>
+                      <th>Reason</th>
+                      <th>Gbr</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+
+                <div id="ngInlineEmptyMsg" class="small-muted" style="margin-top:8px;">
+                  Belum ada data NG Inline. Simpan entri untuk melihatnya di sini.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE NG CHILD: New form added (matches NG Inline pattern) -->
+          <section id="page-ng-child" class="view hidden" aria-hidden="true">
+            <div class="nippo-form" id="ngChildFormArea">
+              <div id="ngChildNotifSave" class="notif ok" role="status" aria-live="polite" style="display:none;" tabindex="-1"></div>
+              <div id="ngChildNotifErr" class="notif error" role="alert" aria-live="assertive" style="display:none;" tabindex="-1"></div>
+
+              <form id="ngChildForm" autocomplete="off">
+                <div class="form-grid" id="ngChildFormGrid">
+                  <div class="form-row">
+                    <label for="ngChildDate">Tanggal / Waktu</label>
+                    <input id="ngChildDate" name="ngChildDate" type="datetime-local" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngChildPic">Pic</label>
+                    <select id="ngChildPic" name="pic" required>
+                      <option value="">— Pilih Pic —</option>
+                      <option>Agus Wibowo</option>
+                      <option>Iin Fajrin Munir</option>
+                      <option>Davit Aristianto</option>
+                      <option>Asep Supriyatna</option>
+                      <option>Imam Barokah</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngChildPartNo">Part Nomor</label>
+                    <select id="ngChildPartNo" name="partNo">
+                      <option value="">— Pilih Part Number —</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngChildModel">Model</label>
+                    <input id="ngChildModel" name="model" type="text" readonly placeholder="Terisi otomatis dari Part Nomor" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngChildPartName">Part Name</label>
+                    <select id="ngChildPartName" name="partName">
+                      <option value="">— Pilih Part Name —</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngChildPartCode">Part No</label>
+                    <input id="ngChildPartCode" name="partCode" type="text" readonly placeholder="Terisi otomatis dari Part Name" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngChildQty">Qty NG</label>
+                    <input id="ngChildQty" name="qtyNg" type="number" min="0" step="1" placeholder="Masukkan jumlah" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngChildCategory">NG Kategory</label>
+                    <select id="ngChildCategory" name="ngCategory">
+                      <option value="">— Pilih Kategori NG —</option>
+                      <option>ASSY DIMENSI NG</option>
+                      <option>SUB ASSY</option>
+                      <option>CHISEL/HAMMERING</option>
+                      <option>TRIAL</option>
+                      <option>MACRO CUT</option>
+                      <option>STOCK ( STAGNASI )</option>
+                      <option>CRACK/ WARE</option>
+                      <option>NOBI/ HIKE</option>
+                      <option>SHIWA</option>
+                      <option>BOLONG</option>
+                      <option>UNDERFILL</option>
+                      <option>DAKON/ DENT</option>
+                      <option>MAKURE</option>
+                      <option>DEFORM</option>
+                      <option>MATERIAL KARAT</option>
+                      <option>LIMIT SAMPLE</option>
+                      <option>BELUM SELESAI PROSES</option>
+                      <option>PART JATUH</option>
+                      <option>LAIN - LAIN</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="ngChildImageFile">Gambar</label>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <label class="btn secondary" style="padding:8px 10px;cursor:pointer;">
+                        📷 Ambil / Unggah
+                        <input id="ngChildImageFile" name="ngChildImageFile" type="file" accept="image/*" capture="environment" style="display:none" />
+                      </label>
+                      <div id="ngChildImagePreview" style="width:160px;height:120px;border:1px solid #e6eef4;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff" aria-live="polite">
+                        <span class="small-muted" style="font-size:11px;">Preview</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-row" style="grid-column:1 / -1;">
+                    <label for="ngChildNote">Note</label>
+                    <textarea id="ngChildNote" name="note" placeholder="Catatan tambahan..."></textarea>
+                  </div>
+                </div>
+
+                <div class="form-actions" style="margin-top:12px;">
+                  <div class="small-muted" id="ngChildFormHint">Periksa form sebelum simpan</div>
+                  <div style="display:flex;gap:8px;">
+                    <button id="ngChildSaveBtn" type="button" class="btn" disabled>💾 Save</button>
+                    <button id="ngChildResetBtn" type="button" class="btn secondary">Reset</button>
+                  </div>
+                </div>
+              </form>
+
+              <!-- dashboard (ng child) -->
+              <div id="ngChildDashboard" class="table-wrap" style="display:block;margin-top:18px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <h2 class="muted" style="margin:0;font-weight:800;">Dashboard Data — NG Child</h2>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <button id="ngChildExportCsv" class="btn secondary" title="Export CSV">Export CSV</button>
+                    <button id="ngChildExportXlsx" class="btn secondary" title="Export XLSX">Export XLSX</button>
+                    <label class="btn secondary" style="padding:6px 8px;cursor:pointer;">
+                      Import
+                      <input id="ngChildImportFile" type="file" accept=".csv,.xls,.xlsx" style="display:none" />
+                    </label>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <button id="ngChildPrev" class="action-btn" title="Sebelumnya">◀</button>
+                      <button id="ngChildNext" class="action-btn" title="Berikutnya">▶</button>
+                    </div>
+                  </div>
+                </div>
+
+                <table id="ngChildDataTable">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Pic</th>
+                      <th>Model</th>
+                      <th>Part No (global)</th>
+                      <th>Part Name</th>
+                      <th>Part No</th>
+                      <th>Qty</th>
+                      <th>Kategory</th>
+                      <th>Gbr</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+
+                <div id="ngChildEmptyMsg" class="small-muted" style="margin-top:8px;">
+                  Belum ada data NG Child. Simpan entri untuk melihatnya di sini.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE REPAIR: New form added (initial UI only, config later) -->
+          <section id="page-repair" class="view hidden" aria-hidden="true">
+            <div class="nippo-form" id="repairFormArea">
+              <div id="repairNotifSave" class="notif ok" role="status" aria-live="polite" style="display:none;" tabindex="-1"></div>
+              <div id="repairNotifErr" class="notif error" role="alert" aria-live="assertive" style="display:none;" tabindex="-1"></div>
+
+              <form id="repairForm" autocomplete="off">
+                <div class="form-grid" id="repairFormGrid" style="margin-bottom:8px;">
+                  <div class="form-row">
+                    <label for="repairDate">Tanggal</label>
+                    <input id="repairDate" name="repairDate" type="datetime-local" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="repairPic">Pic</label>
+                    <select id="repairPic" name="repairPic" required>
+                      <option value="">— Pilih Pic —</option>
+                      <option>Agus Wibowo</option>
+                      <option>Iin Fajrin Munir</option>
+                      <option>Davit Aristianto</option>
+                      <option>Asep Supriyatna</option>
+                      <option>Imam Barokah</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="repairPartNo">Part No</label>
+                    <select id="repairPartNo" name="repairPartNo">
+                      <option value="">— Pilih Part Number —</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="repairModel">Model</label>
+                    <input id="repairModel" name="repairModel" type="text" readonly placeholder="Terisi otomatis dari Part No" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="repairQtyTotal">Qty Repair Part</label>
+                    <input id="repairQtyTotal" name="repairQtyTotal" type="number" min="0" step="1" />
+                  </div>
+                </div>
+
+                <!-- Points A..X grid -->
+                <div style="display:block;">
+                  <div style="display:grid;grid-template-columns:2fr 80px 1.6fr 1.6fr;gap:12px;align-items:center;margin-bottom:6px;font-weight:800;">
+                    <div>Point</div><div style="text-align:center">Qty</div><div>Area</div><div>Kategory Repair</div>
+                  </div>
+
+                  <div id="repairPoints" style="display:grid;grid-template-columns:2fr 80px 1.6fr 1.6fr;gap:12px;">
+                    <!-- rows inserted statically for A..X -->
+                    <!-- We'll create 24 rows: A..X -->
+                    <!-- Each row: label, qty input, area input, category input -->
+                    <!-- Example for A: -->
+                    <!-- Repeat below for letters -->
+                    <script>
+                      // this small script will be executed by browser when inserted; however in our static file we simply include rows inline
+                    </script>
+
+                    <!-- Rows -->
+                    <!-- A -->
+                    <div>Point A</div><input id="repair_A_qty" type="number" min="0" step="1" placeholder="" />
+                    <input id="repair_A_area" type="text" placeholder="" />
+                    <input id="repair_A_cat" type="text" placeholder="" />
+                    <!-- B -->
+                    <div>Point B</div><input id="repair_B_qty" type="number" min="0" step="1" />
+                    <input id="repair_B_area" type="text" /><input id="repair_B_cat" type="text" />
+                    <!-- C -->
+                    <div>Point C</div><input id="repair_C_qty" type="number" min="0" step="1" />
+                    <input id="repair_C_area" type="text" /><input id="repair_C_cat" type="text" />
+                    <!-- D -->
+                    <div>Point D</div><input id="repair_D_qty" type="number" min="0" step="1" />
+                    <input id="repair_D_area" type="text" /><input id="repair_D_cat" type="text" />
+                    <!-- E -->
+                    <div>Point E</div><input id="repair_E_qty" type="number" min="0" step="1" />
+                    <input id="repair_E_area" type="text" /><input id="repair_E_cat" type="text" />
+                    <!-- F -->
+                    <div>Point F</div><input id="repair_F_qty" type="number" min="0" step="1" />
+                    <input id="repair_F_area" type="text" /><input id="repair_F_cat" type="text" />
+                    <!-- G -->
+                    <div>Point G</div><input id="repair_G_qty" type="number" min="0" step="1" />
+                    <input id="repair_G_area" type="text" /><input id="repair_G_cat" type="text" />
+                    <!-- H -->
+                    <div>Point H</div><input id="repair_H_qty" type="number" min="0" step="1" />
+                    <input id="repair_H_area" type="text" /><input id="repair_H_cat" type="text" />
+                    <!-- I -->
+                    <div>Point I</div><input id="repair_I_qty" type="number" min="0" step="1" />
+                    <input id="repair_I_area" type="text" /><input id="repair_I_cat" type="text" />
+                    <!-- J -->
+                    <div>Point J</div><input id="repair_J_qty" type="number" min="0" step="1" />
+                    <input id="repair_J_area" type="text" /><input id="repair_J_cat" type="text" />
+                    <!-- K -->
+                    <div>Point K</div><input id="repair_K_qty" type="number" min="0" step="1" />
+                    <input id="repair_K_area" type="text" /><input id="repair_K_cat" type="text" />
+                    <!-- L -->
+                    <div>Point L</div><input id="repair_L_qty" type="number" min="0" step="1" />
+                    <input id="repair_L_area" type="text" /><input id="repair_L_cat" type="text" />
+                    <!-- M -->
+                    <div>Point M</div><input id="repair_M_qty" type="number" min="0" step="1" />
+                    <input id="repair_M_area" type="text" /><input id="repair_M_cat" type="text" />
+                    <!-- N -->
+                    <div>Point N</div><input id="repair_N_qty" type="number" min="0" step="1" />
+                    <input id="repair_N_area" type="text" /><input id="repair_N_cat" type="text" />
+                    <!-- O -->
+                    <div>Point O</div><input id="repair_O_qty" type="number" min="0" step="1" />
+                    <input id="repair_O_area" type="text" /><input id="repair_O_cat" type="text" />
+                    <!-- P -->
+                    <div>Point P</div><input id="repair_P_qty" type="number" min="0" step="1" />
+                    <input id="repair_P_area" type="text" /><input id="repair_P_cat" type="text" />
+                    <!-- Q -->
+                    <div>Point Q</div><input id="repair_Q_qty" type="number" min="0" step="1" />
+                    <input id="repair_Q_area" type="text" /><input id="repair_Q_cat" type="text" />
+                    <!-- R -->
+                    <div>Point R</div><input id="repair_R_qty" type="number" min="0" step="1" />
+                    <input id="repair_R_area" type="text" /><input id="repair_R_cat" type="text" />
+                    <!-- S -->
+                    <div>Point S</div><input id="repair_S_qty" type="number" min="0" step="1" />
+                    <input id="repair_S_area" type="text" /><input id="repair_S_cat" type="text" />
+                    <!-- T -->
+                    <div>Point T</div><input id="repair_T_qty" type="number" min="0" step="1" />
+                    <input id="repair_T_area" type="text" /><input id="repair_T_cat" type="text" />
+                    <!-- U -->
+                    <div>Point U</div><input id="repair_U_qty" type="number" min="0" step="1" />
+                    <input id="repair_U_area" type="text" /><input id="repair_U_cat" type="text" />
+                    <!-- V -->
+                    <div>Point V</div><input id="repair_V_qty" type="number" min="0" step="1" />
+                    <input id="repair_V_area" type="text" /><input id="repair_V_cat" type="text" />
+                    <!-- W -->
+                    <div>Point W</div><input id="repair_W_qty" type="number" min="0" step="1" />
+                    <input id="repair_W_area" type="text" /><input id="repair_W_cat" type="text" />
+                    <!-- X -->
+                    <div>Point X</div><input id="repair_X_qty" type="number" min="0" step="1" />
+                    <input id="repair_X_area" type="text" /><input id="repair_X_cat" type="text" />
+                  </div>
+                </div>
+
+                <!-- Image -->
+                <div style="display:flex;gap:12px;align-items:flex-start;margin-top:12px;">
+                  <div style="min-width:120px;">
+                    <label for="repairImageFile">Gambar</label>
+                    <label class="btn secondary" style="padding:8px 10px;cursor:pointer;display:inline-block;margin-top:6px;">
+                      📷 Ambil / Unggah
+                      <input id="repairImageFile" name="repairImageFile" type="file" accept="image/*" capture="environment" style="display:none" />
+                    </label>
+                  </div>
+                  <div id="repairImagePreview" style="flex:1;height:160px;border:1px solid #e6eef4;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff" aria-live="polite">
+                    <span class="small-muted" style="font-size:11px;">Preview</span>
+                  </div>
+                </div>
+
+                <div style="margin-top:12px;">
+                  <label for="repairNote">Note</label>
+                  <textarea id="repairNote" name="repairNote" placeholder="Catatan tambahan..."></textarea>
+                </div>
+
+                <div class="form-actions" style="margin-top:12px;">
+                  <div class="small-muted" id="repairFormHint">Periksa form sebelum simpan</div>
+                  <div style="display:flex;gap:8px;">
+                    <button id="repairSaveBtn" type="button" class="btn" disabled>💾 Save</button>
+                    <button id="repairResetBtn" type="button" class="btn secondary">Reset</button>
+                  </div>
+                </div>
+              </form>
+
+              <!-- dashboard (repair) -->
+              <div id="repairDashboard" class="table-wrap" style="display:block;margin-top:18px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <h2 class="muted" style="margin:0;font-weight:800;">Dashboard Data — Repair</h2>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <button id="repairExportCsv" class="btn secondary" title="Export CSV">Export CSV</button>
+                    <button id="repairExportXlsx" class="btn secondary" title="Export XLSX">Export XLSX</button>
+                    <label class="btn secondary" style="padding:6px 8px;cursor:pointer;">
+                      Import
+                      <input id="repairImportFile" type="file" accept=".csv,.xls,.xlsx" style="display:none" />
+                    </label>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <button id="repairPrev" class="action-btn" title="Sebelumnya">◀</button>
+                      <button id="repairNext" class="action-btn" title="Berikutnya">▶</button>
+                    </div>
+                  </div>
+                </div>
+
+                <table id="repairDataTable">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Pic</th>
+                      <th>Model</th>
+                      <th>Part No</th>
+                      <th>Total Qty</th>
+                      <th>Gbr</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+
+                <div id="repairEmptyMsg" class="small-muted" style="margin-top:8px;">
+                  Belum ada data Repair. Simpan entri untuk melihatnya di sini.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE DOWNTIME: new form (matching Nippo & NG Inline patterns) -->
+          <section id="page-downtime" class="view hidden" aria-hidden="true">
+            <div class="nippo-form" id="downtimeFormArea">
+              <div id="downtimeNotifSave" class="notif ok" role="status" aria-live="polite" style="display:none;" tabindex="-1"></div>
+              <div id="downtimeNotifErr" class="notif error" role="alert" aria-live="assertive" style="display:none;" tabindex="-1"></div>
+
+              <form id="downtimeForm" autocomplete="off">
+                <div class="form-grid" id="downtimeFormGrid">
+                  <div class="form-row">
+                    <label for="dtStart">Waktu Awal</label>
+                    <input id="dtStart" name="dtStart" type="datetime-local" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="dtEnd">Waktu Akhir</label>
+                    <input id="dtEnd" name="dtEnd" type="datetime-local" />
+                  </div>
+
+                  <div class="form-row">
+                    <label>4M</label>
+                    <div class="icon-stack" id="dt4m">
+                      <button type="button" class="icon-btn" data-value="MACHINE" aria-pressed="false">MACHINE</button>
+                      <button type="button" class="icon-btn" data-value="MATERIAL" aria-pressed="false">MATERIAL</button>
+                      <button type="button" class="icon-btn" data-value="METHOD" aria-pressed="false">METHOD</button>
+                      <button type="button" class="icon-btn" data-value="MAN" aria-pressed="false">MAN</button>
+                      <input type="hidden" id="dt4mValue" name="dt4mValue" value="" />
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <label>PIC</label>
+                    <div class="icon-stack" id="dtPic">
+                      <button type="button" class="icon-btn" data-value="MESIN" aria-pressed="false">MESIN</button>
+                      <button type="button" class="icon-btn" data-value="PE" aria-pressed="false">PE</button>
+                      <button type="button" class="icon-btn" data-value="PROD" aria-pressed="false">PROD</button>
+                      <button type="button" class="icon-btn" data-value="PC-SUPP" aria-pressed="false">PC-SUPP</button>
+                      <button type="button" class="icon-btn" data-value="QC" aria-pressed="false">QC</button>
+                      <button type="button" class="icon-btn" data-value="PRESS" aria-pressed="false">PRESS</button>
+                      <input type="hidden" id="dtPicValue" name="dtPicValue" value="" />
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="dtWaitSupport">Waktu Tunggu Pic Support (menit)</label>
+                    <input id="dtWaitSupport" name="dtWaitSupport" type="number" min="0" step="1" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="dtKet">Ket</label>
+                    <input id="dtKet" name="dtKet" type="text" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="dtProblemCategory">Problem Kategory</label>
+                    <select id="dtProblemCategory" name="dtProblemCategory">
+                      <option value="">— Pilih Kategori —</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="dtProblemDetail">Problem Detail</label>
+                    <select id="dtProblemDetail" name="dtProblemDetail">
+                      <option value="">— Pilih Detail —</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row" id="dtManualProblemDetailRow" style="display:none;">
+                    <label for="dtManualProblemDetail">Manual Problem Detail</label>
+                    <input id="dtManualProblemDetail" name="dtManualProblemDetail" type="text" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="dtArea">Area</label>
+                    <select id="dtArea" name="dtArea">
+                      <option value="">— Pilih Area —</option>
+                    </select>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="dtCountermeasure">Countermeasure</label>
+                    <input id="dtCountermeasure" name="dtCountermeasure" type="text" />
+                  </div>
+
+                  <div class="form-row">
+                    <label>Status</label>
+                    <div class="icon-stack" id="dtStatus">
+                      <button type="button" class="icon-btn" data-value="CORRECTIVE" aria-pressed="false">Corrective Action</button>
+                      <button type="button" class="icon-btn" data-value="CORRECTION" aria-pressed="false">Correction Action</button>
+                      <input type="hidden" id="dtStatusValue" name="dtStatusValue" value="" />
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="dtCount">Count (menit)</label>
+                    <input id="dtCount" name="dtCount" type="text" readonly />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="dtTotalLoss">Total Losstime (menit)</label>
+                    <input id="dtTotalLoss" name="dtTotalLoss" type="text" readonly />
+                  </div>
+
+                  <div class="form-row" style="grid-column:1 / -1;">
+                    <label for="dtNote">Note</label>
+                    <textarea id="dtNote" name="dtNote" placeholder="Catatan tambahan..."></textarea>
+                  </div>
+                </div>
+
+                <div class="form-actions" style="margin-top:12px;">
+                  <div class="small-muted" id="downtimeFormHint">Periksa form sebelum simpan</div>
+                  <div style="display:flex;gap:8px;">
+                    <button id="dtSaveBtn" type="button" class="btn" disabled>💾 Save</button>
+                    <button id="dtResetBtn" type="button" class="btn secondary">Reset</button>
+                  </div>
+                </div>
+              </form>
+
+              <!-- dashboard (downtime) -->
+              <div id="downtimeDashboard" class="table-wrap" style="display:block;margin-top:18px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <h2 class="muted" style="margin:0;font-weight:800;">Dashboard Data — Downtime</h2>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <button id="dtExportCsv" class="btn secondary" title="Export CSV">Export CSV</button>
+                    <button id="dtExportXlsx" class="btn secondary" title="Export XLSX">Export XLSX</button>
+                    <label class="btn secondary" style="padding:6px 8px;cursor:pointer;">
+                      Import
+                      <input id="dtImportFile" type="file" accept=".csv,.xls,.xlsx" style="display:none" />
+                    </label>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <button id="dtPrev" class="action-btn" title="Sebelumnya">◀</button>
+                      <button id="dtNext" class="action-btn" title="Berikutnya">▶</button>
+                    </div>
+                  </div>
+                </div>
+
+                <table id="downtimeDataTable">
+                  <thead>
+                    <tr>
+                      <th>Waktu Awal</th>
+                      <th>Waktu Akhir</th>
+                      <th>4M</th>
+                      <th>PIC</th>
+                      <th>Area</th>
+                      <th>Problem Kategory</th>
+                      <th>Problem Detail</th>
+                      <th>Count (min)</th>
+                      <th>TotalLoss (min)</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+
+                <div id="downtimeEmptyMsg" class="small-muted" style="margin-top:8px;">
+                  Belum ada data Downtime. Simpan entri untuk melihatnya di sini.
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <div class="footer">
+          <div id="footerLeft"></div>
+          <div style="font-weight:700;">Created : Weld Dept</div>
+        </div>
+      </div>
+    </div>
+
+	<script src="config.js" defer></script>
+    <script src="app.js" defer></script>
+    <script src="ngchild.js" defer></script>
+    <script src="repair.js" defer></script>
+  </body>
+</html>
